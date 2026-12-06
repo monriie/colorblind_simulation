@@ -4,15 +4,15 @@
 
 ```mermaid
 flowchart LR
-    A[1.050 pilihan citra-tipe dari NB01] --> B[Verifikasi berkas dan hash]
+    A[912 pilihan citra-tipe dari NB01] --> B[Verifikasi berkas dan hash]
     B --> C[Decoding sRGB ke RGB linear]
     C --> D[Matriks Machado sesuai tipe terpilih]
     D --> E[Empat severity dan diagnostik gamut]
     E --> F[Clipping, encoding sRGB, dan PNG]
-    F --> G[4.200 citra simulasi]
+    F --> G[3.648 citra simulasi]
 ```
 
-NB02 membaca manifest NB01 yang memuat 525 pilihan protan dan 525 pilihan deutan dari 949 citra unik. Setiap keanggotaan citra-tipe menghasilkan empat severity: 0,25; 0,50; 0,75; dan 1,00, sehingga dihasilkan 4.200 citra simulasi. Sebanyak 101 identitas citra dipakai pada kedua tipe.
+NB02 membaca manifest NB01 yang memuat 456 pilihan protan dan 456 pilihan deutan dari 782 citra unik. Setiap keanggotaan citra-tipe menghasilkan empat severity: 0,25; 0,50; 0,75; dan 1,00, sehingga dihasilkan 3.648 citra simulasi. Sebanyak 130 identitas citra dipakai pada kedua tipe.
 
 Manifest menentukan pekerjaan simulasi. Struktur keluaran adalah `simulated_images/<cvd>/severity_<nilai>/<buah>_<id>.png`. Kelas buah tetap disimpan sebagai metadata CSV untuk audit.
 
@@ -81,24 +81,29 @@ Transformasi bekerja pada warna setiap piksel tanpa memindahkan posisi piksel. K
 
 ### 1. Ringkasan Global Tingkat Kondisi Simulasi
 
-| Tipe | Severity | Jumlah citra | Mean selisih RGB | Piksel berubah | Piksel terkena clipping |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| deutan | 0,25 | 525 | 0,015432 | 87,47% | 12,75% |
-| deutan | 0,50 | 525 | 0,025141 | 90,67% | 13,35% |
-| deutan | 0,75 | 525 | 0,031864 | 91,76% | 9,70% |
-| deutan | 1,00 | 525 | 0,037151 | 92,43% | 13,14% |
-| protan | 0,25 | 525 | 0,022345 | 91,42% | 17,24% |
-| protan | 0,50 | 525 | 0,037376 | 93,28% | 19,98% |
-| protan | 0,75 | 525 | 0,048977 | 93,64% | 18,22% |
-| protan | 1,00 | 525 | 0,059140 | 93,72% | 23,23% |
+| Tipe | Severity | Citra | Mean selisih RGB | Piksel berubah | Clipping |
+| --- | --- | --- | --- | --- | --- |
+| deutan | 0,25 | 456 | 0,021399 | 91,62% | 6,02% |
+| deutan | 0,50 | 456 | 0,034435 | 94,12% | 6,30% |
+| deutan | 0,75 | 456 | 0,043150 | 94,94% | 3,80% |
+| deutan | 1,00 | 456 | 0,049649 | 95,31% | 6,55% |
+| protan | 0,25 | 456 | 0,027647 | 93,52% | 11,48% |
+| protan | 0,50 | 456 | 0,045856 | 95,23% | 12,79% |
+| protan | 0,75 | 456 | 0,059727 | 95,50% | 10,70% |
+| protan | 1,00 | 456 | 0,071928 | 95,57% | 13,07% |
 
-Mean selisih RGB dan proporsi piksel berubah meningkat seiring severity pada kedua tipe. Pada severity 1,00, mean selisih RGB protan adalah 0,059140 dan deutan 0,037151; proporsi piksel berubah masing-masing 93,72% dan 92,43%. Proporsi clipping tidak meningkat secara monoton karena nilainya bergantung pada distribusi warna dan matriks transformasi, bukan severity saja.
+Mean selisih RGB meningkat pada kedua tipe. Pada severity 1,00 nilainya 0,071928 untuk protan dan 0,049649 untuk deutan. Clipping tidak monoton terhadap severity.
 
 ### 2. Ringkasan Tingkat Kelompok Seleksi dan Kelas
 
-Setiap tipe memiliki satu kelompok seleksi, yaitu `confusion_line_protan` atau `confusion_line_deutan`. Karena ada satu kelompok per tipe, ringkasan selection sama dengan ringkasan seluruh kondisi tipe tersebut. Komposisi kelas tidak identik: NB01 menyeleksi 17 kelas protan dan 15 kelas deutan, lalu menyamakan total citra menjadi 525 untuk setiap tipe.
+Terdapat satu kelompok seleksi per tipe. Protan memuat 9 kelas dan deutan 8 kelas. Berikut kelas dengan mean selisih RGB terendah dan tertinggi pada severity 1,00.
 
-Pada severity 1,00, kelas dengan mean selisih RGB tertinggi adalah tomato untuk protan (0,114076) dan apple untuk deutan (0,077422). Nilai terendah masing-masing ada pada pear untuk protan (0,029766) dan pineapple untuk deutan (0,020294). Ringkasan kelas merupakan rata-rata kanal RGB setelah simulasi, bukan metrik perseptual CIEDE2000.
+| Tipe | Kelas | Citra | Mean selisih RGB |
+| --- | --- | --- | --- |
+| protan | 008kiwi | 54 | 0,024446 |
+| protan | 004tomato | 52 | 0,128319 |
+| deutan | 008kiwi | 57 | 0,021416 |
+| deutan | 010pomegranate | 57 | 0,082856 |
 
 ### 3. Interpretasi Perubahan per Severity
 
@@ -114,7 +119,7 @@ Pada semua kondisi, mean selisih RGB dan proporsi piksel berubah meningkat dari 
 
 ### 2. Komposisi Kelompok Protan dan Deutan
 
-Kedua kelompok sekarang sama-sama berisi 525 pilihan, tetapi terdiri dari kelas berbeda dan 101 sumber yang tumpang tindih. Karena itu, perbandingan rata-rata antarkelompok bersifat deskriptif. Analisis berpasangan pada sumber yang sama tersedia terpisah di NB03.
+Kedua kelompok sekarang sama-sama berisi 456 pilihan, tetapi terdiri dari kelas berbeda dan 130 sumber yang tumpang tindih. Karena itu, perbandingan rata-rata antarkelompok bersifat deskriptif. Analisis berpasangan pada sumber yang sama tersedia terpisah di NB03.
 
 ### 3. Dinamika Clipping Gamut Tampilan
 
@@ -130,13 +135,7 @@ Clipping memetakan komponen RGB linear di luar rentang tampilan ke batas gamut s
 
 ### Penjelasan Setiap Visual Aktif
 
-Panel visual memperlihatkan contoh sumber dan hasil simulasi pada empat severity. Tampilan membantu membandingkan perubahan, tetapi angka kelompok di atas dihitung dari seluruh 525 citra per tipe. Hasil visual satu atau beberapa contoh tidak menggantikan ringkasan seluruh sampel.
-
-Pada panel deutan, sumbernya `apple_114.png`. Warna apel merah bergeser ke jingga-cokelat pada severity 0,25, lalu menjadi lebih kuning zaitun pada severity 0,50 hingga 1,00. Bentuk, detail, dan latar tetap terlihat; citra simulasi tetap mencakup latar.
-
-Pada panel protan, sumbernya `apple_103.png`. Apel merah berubah ke jingga-cokelat sejak severity 0,25, kemudian menjadi cokelat zaitun pada severity 0,75 dan 1,00. Latar terang juga mengalami perubahan tonal. Kedua panel adalah contoh terpilih untuk ilustrasi, bukan citra dengan mean perubahan kelompok.
-
----
+Setiap panel memakai satu citra sumber yang sama pada empat severity. Perubahan warna dapat dibandingkan dalam panel tersebut; panel antar-tipe dapat memakai sumber berbeda. Seluruh latar ikut disimulasikan. Contoh visual tidak mewakili rata-rata kelompok dan tidak mengukur keberhasilan pengenalan buah.
 
 ## Artefak Aktif
 
@@ -153,4 +152,4 @@ Pada panel protan, sumbernya `apple_103.png`. Apel merah berubah ke jingga-cokel
 | [simulation_severity_deutan.png](output/simulation_severity_deutan.png) | Contoh visual deutan pada empat severity. |
 | [simulation_severity_protan.png](output/simulation_severity_protan.png) | Contoh visual protan pada empat severity. |
 
-Run aktif menghasilkan 4.200 dari 4.200 simulasi yang diharapkan tanpa error. Manifest dan hash input cocok dengan output NB01.
+Run aktif menghasilkan 3.648 dari 3.648 simulasi yang diharapkan tanpa error. Manifest dan hash input cocok dengan output NB01.

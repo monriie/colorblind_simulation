@@ -1,14 +1,14 @@
 {
-  "source_image_count": 949,
-  "selected_image_family_count": 1050,
+  "source_image_count": 782,
+  "selected_image_family_count": 912,
   "source_counts_by_family": {
-    "deutan": 525,
-    "protan": 525
+    "deutan": 456,
+    "protan": 456
   },
-  "selection_manifest_sha256": "19850a8050ce23cbc1076cbbd87e8abd496dfffac03c0133d9daa85f8b139c1c",
+  "selection_manifest_sha256": "8dbf5996e770ec92b4bcb1dffd53209508986a3de94a4813dc24bd884db2cd54",
   "severity_count_per_selected_family": 4,
-  "expected_simulation_count": 4200,
-  "successful_simulation_count": 4200,
+  "expected_simulation_count": 3648,
+  "successful_simulation_count": 3648,
   "error_count": 0,
   "cvd_families": [
     "protan",

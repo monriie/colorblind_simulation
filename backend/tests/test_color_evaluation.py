@@ -22,17 +22,16 @@ from app.utils.image_io import encode_png
 def test_map_matches_nb03_across_strip_boundary():
     # Execute only the reference map function, without running notebook cells.
     notebook_path = Path(__file__).resolve().parents[2] / (
-        "research/notebooks/tanpa_segmentasi/03/NB03_simulation_validation.ipynb"
+        "research/notebooks/03/NB03_simulation_validation.ipynb"
     )
     notebook = json.loads(notebook_path.read_text(encoding="utf-8"))
     functions = [
         node
         for cell in notebook["cells"] if cell["cell_type"] == "code"
-        if "def calculate_delta_e00_map(" in "".join(cell["source"])
         for node in ast.parse("".join(cell["source"])).body
-        if isinstance(node, ast.FunctionDef) and node.name == "calculate_delta_e00_map"
+        if isinstance(node, ast.FunctionDef) and node.name in {"delta_e00_explicit", "calculate_delta_e00_map"}
     ]
-    assert len(functions) == 1
+    assert len(functions) == 2
     reference = {"np": np, "cv2": cv2, "deltaE_ciede2000": deltaE_ciede2000}
     exec(compile(ast.Module(body=functions, type_ignores=[]), str(notebook_path), "exec"), reference)
     rng = np.random.default_rng(42)
